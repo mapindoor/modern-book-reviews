@@ -4,7 +4,7 @@ Tags: book, review, rezension, buch, schema, isbn, rating
 Requires at least: 6.4
 Tested up to: 6.8
 Requires PHP: 8.2
-Stable tag: 1.1.2
+Stable tag: 1.1.3
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -71,6 +71,20 @@ vollständig erhalten. Ein Rollback zum alten Plugin ist jederzeit möglich.
    Shortcodes funktionieren über die Legacy-Aliase weiter.
 
 == Changelog ==
+
+= 1.1.3 =
+* Sicherheit: GitHub-Actions im Release-Workflow auf feste Commit-SHAs
+  gepinnt; der Release-Build validiert jetzt, dass das Ziel-Tag wirklich
+  existiert (der workflow_dispatch-Input läuft injection-sicher über env)
+* ISBN-Lookup: Der tote Goodreads-Abfragepfad wurde entfernt (die API ist
+  seit 2020 für neue Schlüssel geschlossen); die Capability des
+  REST-Endpoints ist über den neuen Filter
+  mbr_isbn_lookup_capability anpassbar (Standard bleibt edit_posts)
+* Performance: Aggregierte Besucher-Bewertungen werden als Transient
+  gecacht (15 Minuten) und bei neuen, bearbeiteten, gelöschten oder
+  freigegebenen Kommentaren automatisch invalidiert
+* Intern: Status-Notices der Erweiterungen laufen über eine lokale
+  Variable statt über $_POST
 
 = 1.1.2 =
 * Buchbox: Der Buchtitel wird nicht mehr ein zweites Mal als Überschrift
