@@ -136,9 +136,9 @@ final class IsbnLookup {
 	/**
 	 * Fragt die in den Einstellungen gewählte externe Buch-API ab
 	 * (Legacy-Keys rcno_external_book_api, rcno_enable_googlebooks
-	 * + rcno_googlebooks_key). Goodreads® wird nicht mehr abgefragt:
-	 * Die API ist seit 2020 für neue Schlüssel geschlossen; die Legacy-
-	 * Einstellung bleibt ohne Wirkung.
+	 * + rcno_googlebooks_key). Goodreads® wird seit 1.2.0 endgültig
+	 * nicht mehr unterstützt (die API ist seit 2020 für neue
+	 * Schlüssel geschlossen).
 	 * Liefert null, wenn keine gewählte API aktiviert bzw. konfiguriert ist.
 	 *
 	 * @return array<string, mixed>|null
@@ -154,8 +154,8 @@ final class IsbnLookup {
 			}
 		}
 
-		// Goodreads®: Der Abfragepfad wurde entfernt, da die API seit
-		// 2020 für neue Schlüssel geschlossen ist (siehe Docblock oben).
+		// Goodreads® wird seit 1.2.0 endgültig nicht mehr unterstützt
+		// (siehe Docblock oben).
 
 		return null;
 	}

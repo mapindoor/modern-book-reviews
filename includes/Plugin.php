@@ -81,6 +81,28 @@ final class Plugin {
 		}
 
 		Settings::seed_defaults();
+
+		/*
+		 * Goodreads® endgültig getrennt (ab 1.2.0): Beim Versions-
+		 * Upgrade gespeicherte API-Zugangsdaten aus den Plugin-Optionen
+		 * entfernen und eine Goodreads-API-Auswahl zurücksetzen.
+		 */
+		$options = get_option( Settings::OPTION_KEY, array() );
+
+		if ( is_array( $options ) ) {
+			unset(
+				$options['rcno_enable_goodreads'],
+				$options['rcno_goodreads_key'],
+				$options['rcno_goodreads_secret']
+			);
+
+			if ( 'good-reads' === (string) ( $options['rcno_external_book_api'] ?? '' ) ) {
+				$options['rcno_external_book_api'] = 'no-3rd-party';
+			}
+
+			update_option( Settings::OPTION_KEY, $options, false );
+		}
+
 		update_option( 'mbr_version', MBR_VERSION, false );
 	}
 }
