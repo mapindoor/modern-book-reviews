@@ -3,7 +3,8 @@
  * ISBN-Lookup über Open Library und Google Books.
  *
  * Serverseitiger REST-Endpoint `/mbr/v1/isbn/{isbn}`:
- * - Berechtigung: `edit_posts` (nur eingeloggte Redakteure).
+ * - Berechtigung: `edit_posts` (per Filter `mbr_isbn_lookup_capability`
+ *   anpassbar, nur eingeloggte Redakteure).
  * - Antworten werden 12 Stunden als Transient gecacht.
  * - Feste Allow-List für externe Hosts, Timeout 5 Sekunden,
  *   keine Benutzereingaben in URLs außer der validierten ISBN.
@@ -134,8 +135,10 @@ final class IsbnLookup {
 
 	/**
 	 * Fragt die in den Einstellungen gewählte externe Buch-API ab
-	 * (Legacy-Keys rcno_external_book_api, rcno_enable_googlebooks,
-	 * rcno_enable_goodreads + rcno_googlebooks_key / rcno_goodreads_key).
+	 * (Legacy-Keys rcno_external_book_api, rcno_enable_googlebooks
+	 * + rcno_googlebooks_key). Goodreads® wird nicht mehr abgefragt:
+	 * Die API ist seit 2020 für neue Schlüssel geschlossen; die Legacy-
+	 * Einstellung bleibt ohne Wirkung.
 	 * Liefert null, wenn keine gewählte API aktiviert bzw. konfiguriert ist.
 	 *
 	 * @return array<string, mixed>|null
@@ -151,72 +154,10 @@ final class IsbnLookup {
 			}
 		}
 
-		if ( 'good-reads' === $api && '1' === (string) Settings::get( 'rcno_enable_goodreads', '0' ) ) {
-			$key = trim( (string) Settings::get( 'rcno_goodreads_key', '' ) );
-
-			if ( '' !== $key ) {
-				return self::query_goodreads( $isbn, $key );
-			}
-		}
+		// Goodreads®: Der Abfragepfad wurde entfernt, da die API seit
+		// 2020 für neue Schlüssel geschlossen ist (siehe Docblock oben).
 
 		return null;
-	}
-
-	/**
-	 * Fragt die Goodreads®-API ab (Legacy-Einstellung, API-Key erforderlich).
-	 *
-	 * @return array<string, mixed>|null
-	 */
-	private static function query_goodreads( string $isbn, string $key ): ?array {
-		$url = add_query_arg(
-			array(
-				'key'    => rawurlencode( $key ),
-				'format' => 'json',
-			),
-			'https://www.goodreads.com/book/isbn/' . rawurlencode( $isbn )
-		);
-
-		$response = wp_safe_remote_get(
-			$url,
-			array(
-				'timeout'    => 5,
-				'user-agent' => 'ModernBookReviews/' . MBR_VERSION . '; WordPress',
-			)
-		);
-
-		if ( is_wp_error( $response ) || 200 !== (int) wp_remote_retrieve_response_code( $response ) ) {
-			return null;
-		}
-
-		$data = json_decode( (string) wp_remote_retrieve_body( $response ), true );
-
-		if ( ! is_array( $data ) || empty( $data['title'] ) ) {
-			return null;
-		}
-
-		$book = array(
-			'source'      => 'goodreads',
-			'title'       => sanitize_text_field( (string) $data['title'] ),
-			'isbn13'      => isset( $data['isbn13'] ) ? sanitize_text_field( (string) $data['isbn13'] ) : '',
-			'publisher'   => isset( $data['publisher'] ) ? sanitize_text_field( (string) $data['publisher'] ) : '',
-			'pub_date'    => isset( $data['publication_year'] ) ? sanitize_text_field( (string) $data['publication_year'] ) : '',
-			'page_count'  => isset( $data['num_pages'] ) ? (int) $data['num_pages'] : 0,
-			'cover_url'   => isset( $data['image_url'] ) ? esc_url_raw( str_replace( 'http://', 'https://', (string) $data['image_url'] ) ) : '',
-			'authors'     => array(),
-			'description' => isset( $data['description'] )
-				? wp_trim_words( sanitize_textarea_field( wp_strip_all_tags( (string) $data['description'] ) ), 60 )
-				: '',
-		);
-
-		foreach ( (array) ( $data['authors']['author'] ?? array() ) as $author ) {
-			if ( is_array( $author ) && ! empty( $author['name'] ) ) {
-				$book['authors'][] = sanitize_text_field( (string) $author['name'] );
-			} elseif ( is_string( $author ) ) {
-				$book['authors'][] = sanitize_text_field( $author );
-			}
-		}
-
-		return $book;
 	}
 
 	/**
