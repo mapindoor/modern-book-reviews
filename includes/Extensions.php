@@ -169,12 +169,13 @@ final class Extensions {
 		}
 
 		$options = self::all();
+		$notice  = '';
 
 		// Erweiterung aktivieren/deaktivieren.
 		if ( isset( $_POST['mbr_ext_toggle'] ) ) {
 			$key                          = sanitize_key( (string) wp_unslash( $_POST['mbr_ext_toggle'] ) );
 			$options[ $key ]              = isset( $options[ $key ] ) && '1' === (string) $options[ $key ] ? '0' : '1';
-			$_POST['mbr_ext_notice']      = $key;
+			$notice = $key;
 		}
 
 		// Sharing-Einstellungen.
@@ -189,13 +190,13 @@ final class Extensions {
 
 			$options['social_networks']   = $networks;
 			$options['social_position']   = $position;
-			$_POST['mbr_ext_notice']      = 'social_saved';
+			$notice = 'social_saved';
 		}
 
 		// Eigene Metadaten-Felder.
 		if ( isset( $_POST['mbr_ext_custom_fields'] ) ) {
 			$options['custom_field_defs'] = sanitize_textarea_field( wp_unslash( (string) $_POST['mbr_ext_custom_fields'] ) );
-			$_POST['mbr_ext_notice']      = 'custom_fields_saved';
+			$notice = 'custom_fields_saved';
 		}
 
 		// Beiträge ↔ Rezensionen wandeln.
@@ -210,7 +211,7 @@ final class Extensions {
 					)
 				);
 				flush_rewrite_rules( false );
-				$_POST['mbr_ext_notice'] = 'converted';
+				$notice = 'converted';
 			}
 		}
 
@@ -225,7 +226,7 @@ final class Extensions {
 					)
 				);
 				flush_rewrite_rules( false );
-				$_POST['mbr_ext_notice'] = 'converted';
+				$notice = 'converted';
 			}
 		}
 
@@ -234,7 +235,7 @@ final class Extensions {
 		wp_safe_redirect(
 			add_query_arg(
 				'mbr-ext-notice',
-				sanitize_key( (string) ( $_POST['mbr_ext_notice'] ?? '' ) ),
+				sanitize_key( $notice ),
 				admin_url( 'edit.php?post_type=' . PostTypes::POST_TYPE . '&page=' . self::PAGE_SLUG )
 			)
 		);

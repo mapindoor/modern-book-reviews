@@ -24,6 +24,7 @@ final class CommentRating {
 	private const NONCE_ACTION = 'mbr_comment_rating';
 	private const NONCE_FIELD  = 'mbr_comment_rating_nonce';
 	private const RATING_FIELD = 'mbr_comment_rating';
+	private const CACHE_TTL     = 15 * MINUTE_IN_SECONDS;
 
 	/**
 	 * Registriert die Formular- und Speicher-Hooks.
@@ -31,6 +32,24 @@ final class CommentRating {
 	public static function register(): void {
 		add_action( 'comment_form_after_fields', array( __CLASS__, 'rating_field' ) );
 		add_action( 'comment_form_logged_in_after', array( __CLASS__, 'rating_field' ) );
+
+		/*
+		 * Cache der aggregierten Bewertung invalidieren, wenn Kommentare
+		 * bearbeitet, freigegeben, zurückgezogen oder gelöscht werden.
+		 * comment_post läuft mit Priority 20, also NACH self::save(), damit
+		 * frisch gespeicherte Bewertungen den Cache sofort leeren.
+		 */
+		add_action( 'comment_post', array( __CLASS__, 'flush_cache' ), 20, 1 );
+		add_action( 'edit_comment', array( __CLASS__, 'flush_cache' ) );
+		add_action( 'delete_comment', array( __CLASS__, 'flush_cache' ) );
+		add_action(
+			'transition_comment_status',
+			static function ( string $new_status, string $old_status, $comment ): void {
+				self::flush_cache( $comment );
+			},
+			10,
+			3
+		);
 	}
 
 	/**
@@ -94,6 +113,8 @@ final class CommentRating {
 		}
 
 		add_comment_meta( $comment_id, self::META_KEY, $raw_rating, true );
+
+		delete_transient( self::cache_key( $post_id ) );
 	}
 
 	/**
@@ -126,9 +147,20 @@ final class CommentRating {
 	/**
 	 * Aggregiert alle Besucher-Bewertungen einer Rezension.
 	 *
+	 * Das Ergebnis wird als Transient gecacht und bei neuen, bearbeiteten
+	 * oder gelöschten Kommentaren invalidiert (siehe flush_cache()).
+	 *
 	 * @return array{count: int, average: float}|null
 	 */
 	public static function aggregate( int $review_id ): ?array {
+		$cache_key = self::cache_key( $review_id );
+
+		$cached = get_transient( $cache_key );
+
+		if ( is_array( $cached ) ) {
+			return true === $cached['found'] ? $cached['rating'] : null;
+		}
+
 		$comments = get_comments(
 			array(
 				'post_id'  => $review_id,
@@ -151,12 +183,40 @@ final class CommentRating {
 		}
 
 		if ( 0 === $count ) {
+			set_transient( $cache_key, array( 'found' => false, 'rating' => null ), self::CACHE_TTL );
+
 			return null;
 		}
 
-		return array(
+		$rating = array(
 			'count'   => $count,
 			'average' => round( $total / $count, 1 ),
 		);
+
+		set_transient( $cache_key, array( 'found' => true, 'rating' => $rating ), self::CACHE_TTL );
+
+		return $rating;
+	}
+
+	/**
+	 * Cache-Schlüssel der aggregierten Bewertung einer Rezension.
+	 */
+	private static function cache_key( int $review_id ): string {
+		return 'mbr_comment_rating_' . $review_id;
+	}
+
+	/**
+	 * Invalidiert den Bewertungscache, wenn sich ein Kommentar ändert.
+	 *
+	 * @param int|\WP_Comment $comment Kommentar-ID oder -Objekt.
+	 */
+	public static function flush_cache( $comment ): void {
+		$comment_id = $comment instanceof \WP_Comment ? (int) $comment->comment_ID : (int) $comment;
+
+		$loaded = get_comment( $comment_id );
+
+		if ( $loaded instanceof \WP_Comment ) {
+			delete_transient( self::cache_key( (int) $loaded->comment_post_ID ) );
+		}
 	}
 }
