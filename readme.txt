@@ -4,7 +4,7 @@ Tags: book, review, rezension, buch, schema, isbn, rating
 Requires at least: 6.4
 Tested up to: 6.8
 Requires PHP: 8.2
-Stable tag: 1.1.3
+Stable tag: 1.2.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -71,6 +71,22 @@ vollständig erhalten. Ein Rollback zum alten Plugin ist jederzeit möglich.
    Shortcodes funktionieren über die Legacy-Aliase weiter.
 
 == Changelog ==
+
+= 1.2.0 =
+* Goodreads® endgültig getrennt: Die API-Integration wurde komplett
+  entfernt, da die Goodreads-API seit 2020 für neue Schlüssel
+  geschlossen ist
+* Die Einstellungen „Goodreads® API“ (Auswahl, Aktivierung,
+  API-Key und API-Secret) verschwinden von der Einstellungsseite;
+  beim Plugin-Update werden gespeicherte Goodreads-Zugangsdaten
+  automatisch aus den Plugin-Optionen gelöscht
+* War vorher „Goodreads® API“ als externe Buch-API gewählt, fällt
+  die Einstellung automatisch auf „Keine“ zurück (ISBN-Abruf nutzt
+  dann die freie Quelle Open Library bzw. Google Books ohne Key)
+* Anzeige-Felder ohne API-Bezug bleiben erhalten und zeigen
+  weiterhin gespeicherte Daten: Goodreads-ID und -Bewertung eines
+  Buches in den Buchdetails sowie der Goodreads-Profil-Link in
+  der Autorenbox
 
 = 1.1.3 =
 * Sicherheit: GitHub-Actions im Release-Workflow auf feste Commit-SHAs

@@ -640,7 +640,6 @@ foreach ( Settings::custom_taxonomies() as $custom ) {
 						$api_choices = array(
 							'no-3rd-party' => __( 'Keine', 'modern-book-reviews' ),
 							'google-books' => __( 'Google Books® API', 'modern-book-reviews' ),
-							'good-reads'   => __( 'Goodreads® API', 'modern-book-reviews' ),
 						);
 
 						foreach ( $api_choices as $api_key => $api_label ) {
@@ -680,31 +679,6 @@ foreach ( Settings::custom_taxonomies() as $custom ) {
 						<p class="description">
 							<?php esc_html_e( 'Verfügbar bei:', 'modern-book-reviews' ); ?>
 							<a href="https://console.developers.google.com/apis/credentials" target="_blank" rel="noopener noreferrer">https://console.developers.google.com/apis/credentials</a>
-						</p>
-					</td>
-				</tr>
-				<tr>
-					<th scope="row"><?php esc_html_e( 'Goodreads®-Einstellungen', 'modern-book-reviews' ); ?></th>
-					<td>
-						<label>
-							<?php echo $checkbox( 'rcno_enable_goodreads', $comp( 'rcno_enable_goodreads' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- intern escaped. ?>
-							<?php esc_html_e( 'Zugang zur externen Goodreads® API aktivieren', 'modern-book-reviews' ); ?>
-						</label>
-						<br />
-						<label for="mbr-goodreads-key"><?php esc_html_e( 'Goodreads® API Key', 'modern-book-reviews' ); ?></label>
-						<input id="mbr-goodreads-key" type="password" autocomplete="new-password"
-							name="<?php echo esc_attr( Settings::OPTION_KEY ); ?>[rcno_goodreads_key]"
-							value="<?php echo esc_attr( $opt_raw( 'rcno_goodreads_key', '' ) ); ?>"
-							class="regular-text" />
-						<br />
-						<label for="mbr-goodreads-secret"><?php esc_html_e( 'Goodreads® API Secret', 'modern-book-reviews' ); ?></label>
-						<input id="mbr-goodreads-secret" type="password" autocomplete="new-password"
-							name="<?php echo esc_attr( Settings::OPTION_KEY ); ?>[rcno_goodreads_secret]"
-							value="<?php echo esc_attr( $opt_raw( 'rcno_goodreads_secret', '' ) ); ?>"
-							class="regular-text" />
-						<p class="description">
-							<?php esc_html_e( 'Verfügbar bei:', 'modern-book-reviews' ); ?>
-							<a href="https://www.goodreads.com/api/keys" target="_blank" rel="noopener noreferrer">https://www.goodreads.com/api/keys</a>
 						</p>
 					</td>
 				</tr>

@@ -189,9 +189,6 @@ final class Settings {
 			'rcno_external_book_api'    => 'no-3rd-party',
 			'rcno_enable_googlebooks'   => '0',
 			'rcno_googlebooks_key'      => '',
-			'rcno_enable_goodreads'     => '0',
-			'rcno_goodreads_key'        => '',
-			'rcno_goodreads_secret'     => '',
 
 			// Erweitert: Unzählbare Wörter / Pluralisierung (Legacy-Keys).
 			'rcno_no_pluralization'     => '',
@@ -519,21 +516,13 @@ final class Settings {
 		// Erweitert: Buch-APIs (Legacy-Keys).
 		$clean['rcno_external_book_api'] = in_array(
 			(string) ( $input['rcno_external_book_api'] ?? '' ),
-			array( 'no-3rd-party', 'google-books', 'good-reads' ),
+			array( 'no-3rd-party', 'google-books' ),
 			true
 		) ? sanitize_key( $input['rcno_external_book_api'] ) : 'no-3rd-party';
 
 		$clean['rcno_enable_googlebooks'] = self::checkbox( $input, 'rcno_enable_googlebooks' );
 		$clean['rcno_googlebooks_key']   = sanitize_text_field(
 			wp_unslash( (string) ( $input['rcno_googlebooks_key'] ?? ( $clean['rcno_googlebooks_key'] ?? '' ) ) )
-		);
-
-		$clean['rcno_enable_goodreads'] = self::checkbox( $input, 'rcno_enable_goodreads' );
-		$clean['rcno_goodreads_key']    = sanitize_text_field(
-			wp_unslash( (string) ( $input['rcno_goodreads_key'] ?? ( $clean['rcno_goodreads_key'] ?? '' ) ) )
-		);
-		$clean['rcno_goodreads_secret'] = sanitize_text_field(
-			wp_unslash( (string) ( $input['rcno_goodreads_secret'] ?? ( $clean['rcno_goodreads_secret'] ?? '' ) ) )
 		);
 
 		// Erweitert: Unzählbare Wörter / Pluralisierung (Legacy-Keys).
